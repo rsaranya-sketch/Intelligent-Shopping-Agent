@@ -1,0 +1,151 @@
+{
+  "id": "granite-shopping-agent-flow",
+  "name": "IBM Granite Shopping Agent Flow",
+  "description": "Langflow pipeline for the IBM Granite Shopping Assistant",
+  "data": {
+    "nodes": [
+      {
+        "id": "input_node",
+        "type": "ChatInput",
+        "data": {
+          "type": "ChatInput",
+          "node": {
+            "template": {
+              "input_value": {
+                "type": "str",
+                "required": false,
+                "placeholder": "Enter your shopping query...",
+                "show": true,
+                "value": ""
+              }
+            }
+          }
+        },
+        "position": { "x": 100, "y": 200 }
+      },
+      {
+        "id": "granite_llm",
+        "type": "WatsonxLLM",
+        "data": {
+          "type": "WatsonxLLM",
+          "node": {
+            "template": {
+              "model_id": {
+                "type": "str",
+                "value": "ibm/granite-13b-instruct-v2"
+              },
+              "url": {
+                "type": "str",
+                "value": "https://us-south.ml.cloud.ibm.com"
+              },
+              "project_id": {
+                "type": "str",
+                "value": ""
+              },
+              "max_new_tokens": {
+                "type": "int",
+                "value": 1024
+              },
+              "temperature": {
+                "type": "float",
+                "value": 0.3
+              }
+            }
+          }
+        },
+        "position": { "x": 400, "y": 100 }
+      },
+      {
+        "id": "shopping_prompt",
+        "type": "PromptTemplate",
+        "data": {
+          "type": "PromptTemplate",
+          "node": {
+            "template": {
+              "template": {
+                "type": "str",
+                "value": "You are an expert AI Shopping Assistant powered by IBM Granite.\nUser query: {query}\nUser preferences: {preferences}\n\nAnalyse the query and provide smart product recommendations with reasoning and confidence scores.\nAlways explain WHY you recommend each product.\n"
+              }
+            }
+          }
+        },
+        "position": { "x": 400, "y": 250 }
+      },
+      {
+        "id": "product_search_tool",
+        "type": "CustomComponent",
+        "data": {
+          "type": "CustomComponent",
+          "node": {
+            "description": "Search products across multiple e-commerce sources",
+            "template": {
+              "code": {
+                "type": "code",
+                "value": "from shopping_agent.services.product_service import ProductService\nimport asyncio\n\nproduct_svc = ProductService()\n\nasync def search(keywords, budget_max=None, sustainability=False):\n    return await product_svc.search(keywords=keywords, budget_max=budget_max, sustainability=sustainability)\n"
+              }
+            }
+          }
+        },
+        "position": { "x": 700, "y": 100 }
+      },
+      {
+        "id": "review_tool",
+        "type": "CustomComponent",
+        "data": {
+          "type": "CustomComponent",
+          "node": {
+            "description": "Analyse product reviews and detect fake ones using IBM Granite",
+            "template": {
+              "code": {
+                "type": "code",
+                "value": "from shopping_agent.services.review_service import ReviewService\nimport asyncio\n\nreview_svc = ReviewService()\n\nasync def analyse(product_id, product_title):\n    return await review_svc.analyse(product_id, product_title)\n"
+              }
+            }
+          }
+        },
+        "position": { "x": 700, "y": 250 }
+      },
+      {
+        "id": "price_tool",
+        "type": "CustomComponent",
+        "data": {
+          "type": "CustomComponent",
+          "node": {
+            "description": "Analyse price trends and predict best time to buy",
+            "template": {
+              "code": {
+                "type": "code",
+                "value": "from shopping_agent.services.price_service import PriceService\nimport asyncio\n\nprice_svc = PriceService()\n\nasync def get_trend(product):\n    return await price_svc.get_trend(product)\n"
+              }
+            }
+          }
+        },
+        "position": { "x": 700, "y": 400 }
+      },
+      {
+        "id": "output_node",
+        "type": "ChatOutput",
+        "data": {
+          "type": "ChatOutput",
+          "node": {
+            "template": {
+              "input_value": {
+                "type": "str",
+                "required": false
+              }
+            }
+          }
+        },
+        "position": { "x": 1000, "y": 250 }
+      }
+    ],
+    "edges": [
+      { "source": "input_node", "target": "shopping_prompt", "sourceHandle": "message", "targetHandle": "query" },
+      { "source": "shopping_prompt", "target": "granite_llm", "sourceHandle": "prompt", "targetHandle": "prompt" },
+      { "source": "granite_llm", "target": "product_search_tool", "sourceHandle": "text", "targetHandle": "input" },
+      { "source": "product_search_tool", "target": "review_tool", "sourceHandle": "output", "targetHandle": "input" },
+      { "source": "review_tool", "target": "price_tool", "sourceHandle": "output", "targetHandle": "input" },
+      { "source": "price_tool", "target": "output_node", "sourceHandle": "output", "targetHandle": "input_value" }
+    ]
+  }
+}

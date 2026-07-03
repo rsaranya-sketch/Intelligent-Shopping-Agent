@@ -1,0 +1,47 @@
+# ── Python version ──────────────────────────────────────────────────────────
+# This project runs on Python 3.8.
+# ibm-watsonx-ai (Python 3.9+) and ibm-watson-machine-learning (Windows long
+# path issue) are both avoided — IBM Granite is called via its REST API using
+# requests + ibm-cloud-sdk-core for IAM token exchange.
+
+# ── IBM AI — REST-based, no SDK path issues ───────────────────────────────────
+ibm-cloud-sdk-core==3.20.3             # IAM token exchange only (short paths)
+
+# ── LangChain (0.1.x — last series supporting Python 3.8) ──────────────────
+langchain==0.1.20
+langchain-community==0.0.38
+langchain-core==0.1.53
+
+# ── Web & API ────────────────────────────────────────────────────────────────
+fastapi==0.110.3
+uvicorn[standard]==0.29.0
+httpx==0.27.0
+aiohttp==3.9.5
+requests==2.32.4
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+pandas==1.5.3
+numpy==1.24.4
+pydantic==2.10.6
+pydantic-settings==2.2.1
+
+# ── Image processing (multimodal) ────────────────────────────────────────────
+Pillow==10.3.0
+pytesseract==0.3.10
+
+# ── Voice / audio ─────────────────────────────────────────────────────────────
+SpeechRecognition==3.10.4
+
+# ── Dashboard UI ─────────────────────────────────────────────────────────────
+streamlit==1.33.0
+plotly==5.22.0
+
+# ── Utilities ────────────────────────────────────────────────────────────────
+python-dotenv==1.0.1
+tenacity==8.3.0
+apscheduler==3.10.4
+rich==13.7.1
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest==8.2.2
+pytest-asyncio==0.23.7
